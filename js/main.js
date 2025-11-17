@@ -2,6 +2,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const idle = window.requestIdleCallback || function (cb) {
+        return setTimeout(cb, 1);
+    };
 
     if (mobileMenuBtn && mobileMenu) {
         mobileMenuBtn.addEventListener('click', () => {
@@ -31,6 +34,21 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('scroll', updateProgress, { passive: true });
         window.addEventListener('resize', updateProgress);
     }
+
+    idle(() => {
+        document.querySelectorAll('img:not([data-priority])').forEach(img => {
+            if (!img.hasAttribute('loading')) {
+                img.setAttribute('loading', 'lazy');
+            }
+            if (!img.hasAttribute('decoding')) {
+                img.setAttribute('decoding', 'async');
+            }
+        });
+
+        document.querySelectorAll('iframe:not([loading])').forEach(frame => {
+            frame.setAttribute('loading', 'lazy');
+        });
+    });
 
     // Animate on scroll
     const animateElements = document.querySelectorAll('[data-animate]');
